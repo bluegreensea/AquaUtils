@@ -4,7 +4,8 @@
     "package": "bluesea.aquautils.mixin",
     "compatibilityLevel": "JAVA_21",
     "server": [
-        "ServerGamePacketListenerImplMixin"
+        "ServerGamePacketListenerImplMixin",
+        "ServerPlayerAccessor"
     ],
     "injectors": {
         "defaultRequire": 1

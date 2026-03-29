@@ -3,13 +3,12 @@ package bluesea.aquautils
 import bluesea.aquautils.common.Constants
 import bluesea.aquautils.common.Controller
 import bluesea.aquautils.common.parser.CommonPlayers
+import bluesea.aquautils.mixin.ServerPlayerAccessor
 import java.util.Optional
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.ModInitializer
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
-import net.fabricmc.fabric.api.client.rendering.v1.HudLayerRegistrationCallback
-import net.fabricmc.fabric.api.client.rendering.v1.IdentifiedLayer
-import net.fabricmc.fabric.api.client.rendering.v1.LayeredDrawerWrapper
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry
@@ -56,7 +55,7 @@ class AquaUtilsFabric : ModInitializer {
                     FabricAudience(player.createCommandSourceStack(), audience),
                     message.signedContent(),
                     Optional.empty(),
-                    CommonPlayers(player.server.playerList.players.map {
+                    CommonPlayers((player as ServerPlayerAccessor).`aquautils$getServer`()!!.playerList.players.map {
                         FabricAudience(it.createCommandSourceStack(), it as Audience)
                     })
                 )
@@ -70,18 +69,13 @@ class AquaUtilsFabric : ModInitializer {
 
     private fun onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(VoteDataPacket.ID) { payload, context ->
-            HudLayerRegistrationCallback.EVENT.register(
-                HudLayerRegistrationCallback { layeredDrawer: LayeredDrawerWrapper? ->
-                    layeredDrawer!!.attachLayerAfter(
-                        IdentifiedLayer.MISC_OVERLAYS,
-                        ResourceLocation.fromNamespaceAndPath(Constants.ID, "vote_overlay")
-                    ) { guiGraphics, tickCounter ->
-                        // TODO: voteData network
-                        val textRenderer = context.client().font
-                        guiGraphics.drawString(textRenderer, "Test Text", 0, 0, 0xffffff, false)
-                    }
-                }
-            )
+            HudElementRegistry.addLast(
+                ResourceLocation.fromNamespaceAndPath(Constants.ID, "vote_overlay")
+            ) { guiGraphics, tickCounter ->
+                // TODO: voteData network
+                val textRenderer = context.client().font
+                guiGraphics.drawString(textRenderer, "Test Text", 0, 0, 0xffffff, false)
+            }
         }
         Controller.LOGGER.info("Loaded")
     }
