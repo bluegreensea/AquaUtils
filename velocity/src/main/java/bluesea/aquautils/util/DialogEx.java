@@ -5,6 +5,7 @@ import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.nbt.ListBinaryTag;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.jetbrains.annotations.NotNull;
 
 public class DialogEx extends Dialog {
@@ -27,10 +28,10 @@ public class DialogEx extends Dialog {
             .build();
     }
 
-    public DialogEx customDialogAction(String label, Integer width, String actionId) {
+    public DialogEx customDialogAction(TextComponent label, Integer width, String actionId) {
         actionsTag.add(
             CompoundBinaryTag.builder()
-                .putString("label", label)
+                .putString("label", PlainTextComponentSerializer.plainText().serialize(label))
                 .putInt("width", width)
                 .put(dialogAction(actionId))
                 .build()
@@ -38,7 +39,7 @@ public class DialogEx extends Dialog {
         return this;
     }
 
-    public DialogEx customDialogAction(String label, String actionId) {
+    public DialogEx customDialogAction(TextComponent label, String actionId) {
         return customDialogAction(label, 100, actionId);
     }
 

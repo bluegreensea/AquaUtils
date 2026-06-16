@@ -7,6 +7,7 @@ import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.server.MinecraftServer
+import net.minecraft.server.permissions.Permissions
 
 class FabricAudienceProvider(private val server: MinecraftServer) : CommonAudienceProvider<CommandSourceStack, FabricAudience> {
     override fun parsersProvider(): CommonParsersProvider<CommandSourceStack, FabricAudience, *, *> {
@@ -27,7 +28,7 @@ class FabricAudienceProvider(private val server: MinecraftServer) : CommonAudien
 
     override fun broadcast(source: CommandSourceStack, component: Component, permission: String) {
         for (player in server.playerList.players) {
-            if (player.hasPermissions(4)) {
+            if (player.permissions().hasPermission(Permissions.COMMANDS_OWNER)) {
                 (player as Audience).sendMessage(component)
             }
         }

@@ -10,10 +10,11 @@ import net.minecraft.commands.CommandSourceStack
 import net.minecraft.network.protocol.common.ClientboundServerLinksPacket
 import net.minecraft.server.ServerLinks
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.server.permissions.Permissions
 
 class FabricAudience(source: CommandSourceStack, audience: Audience) : CommonAudience<CommandSourceStack>(source, audience) {
     override fun hasPermission(permission: String): Boolean {
-        return source.hasPermission(4)
+        return source.permissions().hasPermission(Permissions.COMMANDS_OWNER)
     }
 
     override fun setServerLinks(serverLinks: List<Pair<Component, String>>) {

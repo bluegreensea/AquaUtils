@@ -5,12 +5,12 @@ import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 
 @JvmRecord
 data class VoteDataPacket(val bytes: ByteArray) : CustomPacketPayload {
     companion object {
-        val ID: Type<VoteDataPacket> = Type(ResourceLocation.fromNamespaceAndPath(Constants.ID, "test"))
+        val ID: Type<VoteDataPacket> = Type(Identifier.fromNamespaceAndPath(Constants.ID, "test"))
         val CODEC: StreamCodec<FriendlyByteBuf, VoteDataPacket> = CustomPacketPayload.codec(
             VoteDataPacket::write,
             VoteDataPacket::read

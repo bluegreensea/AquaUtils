@@ -9,22 +9,22 @@ import net.fabricmc.api.EnvType
 import net.fabricmc.api.ModInitializer
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry
 import net.fabricmc.loader.api.FabricLoader
 import net.kyori.adventure.audience.Audience
 import net.minecraft.network.chat.ChatType
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.Identifier
 import org.incendo.cloud.SenderMapper
 import org.incendo.cloud.execution.ExecutionCoordinator
 import org.incendo.cloud.fabric.FabricServerCommandManager
 
 class AquaUtilsFabric : ModInitializer {
     override fun onInitialize() {
-        PayloadTypeRegistry.playS2C().register(VoteDataPacket.ID, VoteDataPacket.CODEC)
-        PayloadTypeRegistry.playC2S().register(VoteDataPacket.ID, VoteDataPacket.CODEC)
+        PayloadTypeRegistry.clientboundPlay().register(VoteDataPacket.ID, VoteDataPacket.CODEC)
+        PayloadTypeRegistry.serverboundPlay().register(VoteDataPacket.ID, VoteDataPacket.CODEC)
         when (FabricLoader.getInstance().environmentType) {
             EnvType.SERVER -> onInitializeServer()
             EnvType.CLIENT -> onInitializeClient()
@@ -38,7 +38,7 @@ class AquaUtilsFabric : ModInitializer {
         config.store(path)
         Controller.kick = config.kick
 
-        ServerWorldEvents.LOAD.register { server, world ->
+        ServerLevelEvents.LOAD.register { server, _ ->
             val audienceProvider = FabricAudienceProvider(server)
             val fabricCommandManager = FabricServerCommandManager(
                 ExecutionCoordinator.builder<FabricAudience>().synchronizeExecution().build(),
@@ -60,7 +60,7 @@ class AquaUtilsFabric : ModInitializer {
                     })
                 )
                 val kick = Controller.onPlayerDetectSpam(audience, message.signedContent())
-                if (kick && !player.hasPermissions(5)) {
+                if (kick) {
                     player.connection.disconnect(Component.nullToEmpty("已重複3次(含)以上"))
                 }
             }
@@ -70,11 +70,11 @@ class AquaUtilsFabric : ModInitializer {
     private fun onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(VoteDataPacket.ID) { payload, context ->
             HudElementRegistry.addLast(
-                ResourceLocation.fromNamespaceAndPath(Constants.ID, "vote_overlay")
-            ) { guiGraphics, tickCounter ->
+                Identifier.fromNamespaceAndPath(Constants.ID, "vote_overlay")
+            ) { graphics, _ ->
                 // TODO: voteData network
                 val textRenderer = context.client().font
-                guiGraphics.drawString(textRenderer, "Test Text", 0, 0, 0xffffff, false)
+                graphics.text(textRenderer, "Test Text", 0, 0, 0xffffff, false)
             }
         }
         Controller.LOGGER.info("Loaded")

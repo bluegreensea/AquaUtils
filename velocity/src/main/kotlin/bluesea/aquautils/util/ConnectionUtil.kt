@@ -53,11 +53,11 @@ object ConnectionUtil {
         val dialog = DialogEx(Component.text("伺服器選擇"), Dialog.Type.multi_action)
         dialog.columns(3)
         dialog
-            .customDialogAction("小遊戲伺服器", "aquautils:server_minigame")
-            .customDialogAction("§d活動伺服器", "aquautils:server_event")
-            .customDialogAction("§d冒險伺服器", "aquautils:server_adventure")
+            .customDialogAction(Component.text("§d小遊戲伺服器"), "aquautils:server_minigame")
+            .customDialogAction(Component.text("§d活動伺服器"), "aquautils:server_event")
+            .customDialogAction(Component.text("§d冒險伺服器"), "aquautils:server_adventure")
         if (isCanChangeConnection(player).first) {
-            dialog.customDialogAction("切換連線", 50, "aquautils:connection_change")
+            dialog.customDialogAction(Component.text("切換連線"), 50, "aquautils:connection_change")
         } else {
             dialog.body(
                 CompoundBinaryTag.builder()
