@@ -25,10 +25,11 @@ dependencies {
 
     compileOnly("org.yaml:snakeyaml:2.0")
     compileOnly("com.google.guava:guava:33.2.0-jre")
+    val adventureVersion: String by project
+    compileOnly("net.kyori:adventure-nbt:$adventureVersion")
     compileOnly("com.velocitypowered:velocity-api:$velocityVersion")
     compileOnly("com.velocitypowered:velocity-brigadier:1.0.0-SNAPSHOT")
     kapt("com.velocitypowered:velocity-api:$velocityVersion")
-    compileOnly("com.velocitypowered:velocity-proxy:3.3.0.1-SNAPSHOT")
     val nettyVersion: String by project
     compileOnly("io.netty:netty-transport:$nettyVersion")
 
@@ -38,9 +39,8 @@ dependencies {
     implementation("org.incendo:cloud-translations-velocity:$cloudTranslationsVersion")
 
     compileOnly("net.elytrium.limboapi:api:1.1.26")
-    compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar")))) // VelocityGUI
-    compileOnly("dev.simplix:protocolize-velocity:2.4.3")
-    compileOnly("com.github.retrooper:packetevents-velocity:2.7.0")
+    compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar")))) // velocity-proxy
+    compileOnly("com.github.retrooper:packetevents-velocity:2.12.2")
 }
 tasks {
     runVelocity {

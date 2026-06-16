@@ -1,8 +1,7 @@
-package bluesea.aquautils
+package bluesea.aquautils.compat
 
-import bluesea.aquautils.common.Controller
-import bluesea.aquautils.util.InventoryLauncher
-import com.james090500.VelocityGUI.VelocityGUI
+import bluesea.aquautils.AquaUtilsVelocity
+import bluesea.aquautils.util.ConnectionUtil
 import java.util.concurrent.TimeUnit
 import net.elytrium.limboapi.api.Limbo
 import net.elytrium.limboapi.api.LimboSessionHandler
@@ -14,18 +13,17 @@ class LimboHandler(private val plugin: AquaUtilsVelocity) : LimboSessionHandler 
     override fun onSpawn(server: Limbo, player: LimboPlayer) {
         this.player = player
         this.player.disableFalling()
-        plugin.limbo.players.add(player)
+        plugin.limboCompat.limbo.players.add(player)
 
         plugin.proxyServer.scheduler
             .buildTask(plugin) { _ ->
-                InventoryLauncher(plugin.velocityGUI as VelocityGUI)
-                    .execute(Controller.serversPanel, player.proxyPlayer)
+                ConnectionUtil.openServersDialog(player.proxyPlayer)
             }
             .repeat(5L, TimeUnit.SECONDS)
             .schedule()
     }
 
     override fun onDisconnect() {
-        plugin.limbo.players.remove(this.player)
+        plugin.limboCompat.limbo.players.remove(this.player)
     }
 }

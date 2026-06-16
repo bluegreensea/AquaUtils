@@ -5,9 +5,9 @@ plugins {
     val kotlinVersion: String by System.getProperties()
     kotlin("jvm") version kotlinVersion
     id("org.jetbrains.kotlin.kapt") version kotlinVersion apply false
-    id("net.kyori.blossom") version "2.1.0" apply false
-    id("com.gradleup.shadow") version "8.3.6" apply false
-    id("xyz.jpenilla.run-velocity") version "2.3.1" apply false
+    id("net.kyori.blossom") version "2.2.0" apply false
+    id("com.gradleup.shadow") version "9.4.1" apply false
+    id("xyz.jpenilla.run-velocity") version "3.0.2" apply false
     val fabricLoomVersion: String by System.getProperties()
     id("fabric-loom") version fabricLoomVersion apply false
     checkstyle
@@ -19,7 +19,7 @@ allprojects {
 }
 val ktlint: Configuration by configurations.creating
 dependencies {
-    ktlint("com.pinterest.ktlint:ktlint-cli:1.6.0") {
+    ktlint("com.pinterest.ktlint:ktlint-cli:1.8.0") {
         attributes {
             attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL))
         }
@@ -29,7 +29,7 @@ subprojects {
     apply(plugin = "org.jetbrains.kotlin.jvm")
     apply(plugin = "checkstyle")
     checkstyle {
-        toolVersion = "10.17.0"
+        toolVersion = "12.3.1"
         configFile = rootProject.file("checkstyle.xml")
         maxErrors = 0
         maxWarnings = 0
@@ -55,7 +55,7 @@ subprojects {
         implementation("org.incendo:cloud-translations-core:$cloudTranslationsVersion")
         // implementation("org.incendo:cloud-translations-minecraft-extras:$cloudTranslationsVersion")
     }
-    val javaVersion = JavaVersion.VERSION_21
+    val javaVersion = JavaVersion.VERSION_25
     tasks {
         val ktlintCheck by registering(JavaExec::class) {
             group = LifecycleBasePlugin.VERIFICATION_GROUP
@@ -74,14 +74,14 @@ subprojects {
         jar { from("LICENSE") { rename { "${it}_${base.archivesName.get()}" } } }
     }
     java {
-        toolchain.languageVersion = JavaLanguageVersion.of(javaVersion.toString())
+        // toolchain.languageVersion = JavaLanguageVersion.of(javaVersion.toString())
         sourceCompatibility = javaVersion
         targetCompatibility = javaVersion
         withSourcesJar()
     }
     kotlin {
         compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_21)
+            jvmTarget.set(JvmTarget.JVM_25)
         }
     }
 }

@@ -1,5 +1,6 @@
-package bluesea.aquautils
+package bluesea.aquautils.compat
 
+import bluesea.aquautils.AquaUtilsVelocity
 import com.velocitypowered.api.event.Subscribe
 import java.util.LinkedList
 import net.elytrium.limboapi.api.Limbo

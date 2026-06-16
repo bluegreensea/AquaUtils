@@ -22,13 +22,13 @@ class AquaUtilsConfig(configPath: Path) {
         }
         config = FileConfig.builder(configFile).autosave().build()
         val voteFile = configPath.resolve("vote.toml")
-        if (!Files.exists(configFile)) {
-            Files.createFile(configFile)
+        if (!Files.exists(voteFile)) {
+            Files.createFile(voteFile)
         }
         vote = FileConfig.builder(voteFile).autosave().build()
         val recordFile = configPath.resolve("record.toml")
-        if (!Files.exists(configFile)) {
-            Files.createFile(configFile)
+        if (!Files.exists(recordFile)) {
+            Files.createFile(recordFile)
         }
         record = FileConfig.builder(recordFile).autosave().build()
         AquaUtilsConfig.config = config

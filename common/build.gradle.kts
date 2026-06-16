@@ -10,16 +10,16 @@ repositories {
 dependencies {
     compileOnly("com.mojang:brigadier:1.0.18")
 
-    compileOnly("com.google.code.gson:gson:2.13.0")
+    compileOnly("com.google.code.gson:gson:2.13.2")
 
     val adventureVersion: String by project
     compileOnly("net.kyori:adventure-api:$adventureVersion")
     compileOnly("net.kyori:adventure-text-serializer-gson:$adventureVersion")
 
-    compileOnly("org.slf4j:slf4j-api:2.0.16")
-    compileOnly("org.apache.logging.log4j:log4j-api:2.24.0")
+    compileOnly("org.slf4j:slf4j-api:2.0.17")
+    compileOnly("org.apache.logging.log4j:log4j-api:2.25.0")
 
-    implementation("org.jsoup:jsoup:1.19.1")
+    implementation("org.jsoup:jsoup:1.21.2")
     implementation("com.electronwill.night-config:toml:3.6.7")
 
     val nettyVersion: String by project

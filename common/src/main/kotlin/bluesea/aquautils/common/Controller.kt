@@ -17,8 +17,6 @@ import org.incendo.cloud.CommandManager
 import org.incendo.cloud.context.CommandContext
 import org.incendo.cloud.parser.standard.BooleanParser
 import org.incendo.cloud.parser.standard.StringParser
-import org.incendo.cloud.suggestion.FilteringSuggestionProcessor
-import org.incendo.cloud.util.StringUtils
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
@@ -78,6 +76,7 @@ object Controller {
     private fun restoreYtChat(provider: CommonAudienceProvider<*, *>) {
         if (ytLiveIdRecord.isNotBlank()) {
             ytFetcher = YoutubeFetcher(provider, ytLiveIdRecord, false)
+            ytLiveIdRecord = ""
             ytFetcher!!.chatLooper.start()
         }
     }
@@ -115,22 +114,27 @@ object Controller {
                 }
         )
 
-        manager.suggestionProcessor(
-            FilteringSuggestionProcessor(
-                FilteringSuggestionProcessor.Filter.startsWith<C>(true).and { _, s, i ->
-                    StringUtils.trimBeforeLastSpace(s, i)
-                }
-            )
-        )
-
-        // manager.command(
-        //     manager.commandBuilder("votehistory")
-        //         .permission("$ID.votehistory")
-        //         .optional("options", CommonVoteHistoryParser.voteHistoryParser())
-        //         .handler {
-        //             votehisoty(it, provider.getConsoleServerAudience(), provider.getAllPlayersAudience(it.sender()))
+        // TODO
+        // manager.suggestionProcessor(
+        //     FilteringSuggestionProcessor(
+        //         FilteringSuggestionProcessor.Filter.startsWith<C>(true).and { ctx, s, i ->
+        //             StringUtils.trimBeforeLastSpace(s, i)
         //         }
+        //     )
         // )
+
+        manager.command(
+            manager.commandBuilder("votehistory")
+                .permission("$ID.votehistory")
+                .literal("remove")
+                .required(
+                    "options",
+                    CommonCommandOptionsParser.voteHistoryParser(*voteHistory.toTypedArray())
+                )
+                .handler {
+                    votehistory(it, Optional.of(provider.getConsoleServerAudience()))
+                }
+        )
 
         manager.command(
             manager.commandBuilder("voteget")
@@ -186,9 +190,26 @@ object Controller {
             vytchatBuilder
                 .literal("url")
         )
+
+        manager.command(
+            manager.commandBuilder("vlightsoutans")
+                .handler { ctx ->
+                    val n = "§c□§r"
+                    val y = "§a■§r"
+                    ctx.sender().sendMessage(
+                        Component.text("")
+                            .append(Component.text("$n$n$n$y$y→$y★$y$y$y")).appendNewline()
+                            .append(Component.text("$n$n$y$n$n→$y$y★$y$y")).appendNewline()
+                            .append(Component.text("$n$y$n$n$y→$y$y$y$y★")).appendNewline()
+                            .append(Component.text("$n$y$y$y$n→★★$y$y$y")).appendNewline()
+                            .append(Component.text("$y$n$n$y$n→★$y$y$y$y")).appendNewline()
+                            .append(Component.text("$y$n$y$n$y→★$y$y★$y")).appendNewline()
+                            .append(Component.text("$y$y$n$n$n→$y$y$y★$y"))
+                    )
+                }
+        )
     }
 
-    @Suppress("SpellCheckingInspection")
     private fun <C : CommonAudience<S>, S> aquautils(ctx: CommandContext<C>) {
         val command = ctx.optional<String>("command")
         val switch = ctx.optional<Boolean>("switch")
@@ -387,6 +408,41 @@ object Controller {
     }
 
     @Suppress("SpellCheckingInspection")
+    private fun <C : CommonAudience<*>> votehistory(ctx: CommandContext<C>, console: Optional<CommonAudience<*>>) {
+        val options = ctx.get<String>("options")
+
+        val voteHistoryRemoved = arrayListOf<String>()
+        val voteHistoryRemoveFailed = arrayListOf<String>()
+        options.split(" ").forEach {
+            if (voteHistory.contains(it)) {
+                if (voteHistory.remove(it)) {
+                    voteHistoryRemoved.add(it)
+                } else {
+                    voteHistoryRemoveFailed.add(it)
+                }
+            }
+        }
+
+        val resultBuilder = Component.text()
+        if (voteHistoryRemoved.isNotEmpty()) {
+            resultBuilder.append(Component.text("已移除紀錄 ${voteHistoryRemoved.joinToString()}"))
+        }
+        if (voteHistoryRemoveFailed.isNotEmpty()) {
+            if (voteHistoryRemoved.isNotEmpty()) {
+                resultBuilder.appendNewline()
+            }
+            resultBuilder.append(Component.text("移除紀錄失敗: ${voteHistoryRemoveFailed.joinToString()}"))
+        }
+        val result = resultBuilder.build()
+        console.ifPresent {
+            if (it.audience != ctx.sender().audience) {
+                it.sendMessage(result)
+            }
+        }
+        ctx.sender().sendMessage(result)
+    }
+
+    @Suppress("SpellCheckingInspection")
     private fun <C : CommonAudience<S>, S> voteget(ctx: CommandContext<C>, allPlayers: CommonPlayers<*>) {
         val voteOption = ctx.optional<CommonVoteOption<C>>("voteoption")
 
@@ -537,10 +593,35 @@ object Controller {
                 if (value.toCharArray()[1] in '\ud800'..'\udfff') {
                     value = message.substring(message.indexOf("+").let { it..it + 2 })
                 }
+                for (checkPlayer in allPlayers.players) {
+                    val name = checkPlayer.audience.get(Identity.NAME).get()
+                    var afterName = message.substring(message.indexOf("+") + 1)
+                    while (afterName.toCharArray()[0] == ' ') {
+                        afterName = afterName.substring(1)
+                    }
+                    if (afterName.length >= name.length && afterName.startsWith(name)) {
+                        val uuid = checkPlayer.audience.get(Identity.UUID).get()
+                        if (voteData.playerVotes.contains(uuid)) {
+                            value = voteData.playerVotes[uuid]!!
+                            player.sendMessage(
+                                Component.text("已跟票").appendSpace()
+                                    .append(Component.text(name))
+                            )
+                        } else {
+                            player.sendMessage(
+                                Component.text("無法跟票").appendSpace()
+                                    .append(Component.text(name))
+                                    .append(Component.text(":")).appendSpace()
+                                    .append(Component.text("尚未投票"))
+                            )
+                        }
+                        break
+                    }
+                }
 
                 var isIgnoredChar = false
                 for (char in ignoredVoteChars) {
-                    if (value == char) {
+                    if (value == "+$char") {
                         isIgnoredChar = true
                         break
                     }
@@ -586,7 +667,7 @@ object Controller {
 
     fun onPlayerMessage(player: CommonAudience<*>, message: String, console: Optional<CommonAudience<*>>, allPlayers: CommonPlayers<*>) {
         if (message.contains("+")) {
-            if (message.substring(message.indexOf("+")).length >= 2 && voteReset) {
+            if (message.substringAfter("+").isNotEmpty() && voteReset) {
                 onPlayerVote(player, player.audience, message, console, allPlayers)
             }
         }

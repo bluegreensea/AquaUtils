@@ -14,6 +14,11 @@ import org.jsoup.Jsoup
 class YoutubeFetcher(private val provider: CommonAudienceProvider<*, *>, val liveId: String, var sendMsgs: Boolean) {
     private val liveChatApiUri = String.format(LIVE_CHAT_API_URI_FORMAT, liveId)
     val chatLooper = Thread {
+        provider.getConsoleServerAudience().sendMessage(
+            Component.empty()
+                .append(Component.text("[YTChat] ").color(NamedTextColor.RED))
+                .append(Component.text("啟動中..."))
+        )
         fetch()
     }
 
@@ -29,7 +34,7 @@ class YoutubeFetcher(private val provider: CommonAudienceProvider<*, *>, val liv
 
     @Synchronized
     fun fetch() {
-        if (liveId.isEmpty()) return
+        if (liveId.isBlank()) return
         try {
             val httpConnection = Jsoup.connect(liveChatApiUri)
                 .userAgent("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/110.0.0.0 Safari/537.36 Edg/110.0.1587.50")
@@ -198,6 +203,12 @@ class YoutubeFetcher(private val provider: CommonAudienceProvider<*, *>, val liv
         }
         if (sendMsgs) {
             provider.getAllPlayers().sendMessage(
+                Component.empty()
+                    .append(Component.text("[YTChat] ").color(NamedTextColor.RED))
+                    .append(Component.text("已關閉!"))
+            )
+        } else {
+            provider.getConsoleServerAudience().sendMessage(
                 Component.empty()
                     .append(Component.text("[YTChat] ").color(NamedTextColor.RED))
                     .append(Component.text("已關閉!"))

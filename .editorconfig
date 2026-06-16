@@ -284,6 +284,7 @@ ij_java_wrap_long_lines = false
 ktlint_code_style = intellij_idea
 ktlint_standard_class-signature = disabled
 ktlint_standard_function-expression-body = disabled
+ktlint_standard_blank-line-between-when-conditions = disabled
 ij_kotlin_allow_trailing_comma = false
 ij_kotlin_allow_trailing_comma_on_call_site = false
 ij_kotlin_block_comment_add_space = true

@@ -3,7 +3,9 @@ package bluesea.aquautils
 import bluesea.aquautils.common.Constants.ID
 import bluesea.aquautils.parser.VelocityPlayers
 import bluesea.aquautils.parser.VelocityPlayersParser
+import bluesea.aquautils.util.ConnectionUtil
 import com.velocitypowered.api.proxy.Player
+import com.velocitypowered.api.proxy.ProxyServer
 import kotlin.jvm.optionals.getOrNull
 import net.kyori.adventure.text.Component
 import org.incendo.cloud.context.CommandContext
@@ -11,8 +13,14 @@ import org.incendo.cloud.parser.standard.StringParser
 import org.incendo.cloud.velocity.VelocityCommandManager
 
 object PluginCommand {
-    fun register(manager: VelocityCommandManager<VelocityAudience>) {
+    fun register(manager: VelocityCommandManager<VelocityAudience>, server: ProxyServer) {
         manager.command(
+            manager.commandBuilder("velocity:stop")
+                .permission("$ID.vstop")
+                .handler { _ ->
+                    server.shutdown()
+                }
+        ).command(
             manager.commandBuilder("vkick")
                 .permission("$ID.vkick")
                 .required("target", VelocityPlayersParser.playersParser())
@@ -28,6 +36,12 @@ object PluginCommand {
                             player.disconnect(Component.translatable(reason.get()))
                         }
                     }
+                }
+        ).command(
+            manager.commandBuilder("vserversgui")
+                .permission("$ID.vserversgui")
+                .handler { ctx ->
+                    ConnectionUtil.openServersDialog(ctx.sender().source as Player)
                 }
         )
 
