@@ -13,4 +13,4 @@ rootProject.name = "AquaUtils"
 
 include("common", "velocity")
 
-include("fabric")
+// include("fabric")

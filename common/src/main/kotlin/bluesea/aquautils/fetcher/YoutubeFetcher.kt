@@ -5,6 +5,7 @@ import bluesea.aquautils.common.Controller
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonElement
 import java.awt.Color
+import kotlin.concurrent.thread
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer
@@ -192,7 +193,7 @@ class YoutubeFetcher(private val provider: CommonAudienceProvider<*, *>, val liv
                 }
                 Thread.sleep(7000)
             }
-        } catch (e: InterruptedException) {
+        } catch (_: InterruptedException) {
             Thread.currentThread().interrupt()
         } catch (e: Exception) {
             e.printStackTrace()

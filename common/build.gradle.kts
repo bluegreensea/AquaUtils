@@ -24,6 +24,8 @@ dependencies {
 
     val nettyVersion: String by project
     compileOnly("io.netty:netty-buffer:$nettyVersion")
+
+    api(fileTree(mapOf("dir" to "lib", "include" to listOf("*.jar"))))
 }
 sourceSets {
     main {

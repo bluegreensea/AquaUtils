@@ -2,6 +2,7 @@ package bluesea.aquautils
 
 import bluesea.aquautils.common.Constants
 import bluesea.aquautils.common.Controller
+import bluesea.aquautils.compat.PacketEventsPacketListener
 import bluesea.aquautils.parser.VelocityPlayers
 import bluesea.aquautils.util.ConnectionUtil
 import com.velocitypowered.api.event.Subscribe
@@ -87,6 +88,10 @@ class PluginListener(private val plugin: AquaUtilsVelocity) {
             VelocityPlayers.allPlayers(proxyServer)
         )
         lobbyPlayer.remove(player.uniqueId)
+
+        if (plugin.packetEvents) {
+            PacketEventsPacketListener.resetPlayerPuzzle(player.uniqueId)
+        }
     }
 
     @Subscribe

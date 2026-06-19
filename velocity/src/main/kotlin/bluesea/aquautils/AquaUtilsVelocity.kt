@@ -50,11 +50,10 @@ class AquaUtilsVelocity @Inject constructor(
     private lateinit var velocityCommandManager: VelocityCommandManager<VelocityAudience>
 
     val limboFactory = proxyServer.pluginManager.getPlugin("limboapi").flatMap(PluginContainer::getInstance).getOrNull()
-    private val packetEvents = proxyServer.pluginManager.isLoaded("packetevents")
+    val packetEvents = proxyServer.pluginManager.isLoaded("packetevents")
 
     lateinit var limboCompat: LimboCompat
-
-    private lateinit var packetEventsCompat: PacketEventsCompat
+    lateinit var packetEventsCompat: PacketEventsCompat
 
     init {
         if (!Files.exists(dataDirectory)) {
