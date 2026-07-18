@@ -3,7 +3,7 @@ plugins {
     id("com.gradleup.shadow")
     id("xyz.jpenilla.run-velocity")
 }
-val velocityVersion: String by project
+val velocityVersion = libs.versions.velocity.get()
 repositories {
     maven("https://repo.papermc.io/repository/maven-public/") {
         name = "papermc-repo"
@@ -25,22 +25,22 @@ dependencies {
 
     compileOnly("org.yaml:snakeyaml:2.0")
     compileOnly("com.google.guava:guava:33.2.0-jre")
-    val adventureVersion: String by project
+    val adventureVersion = libs.versions.adventure.get()
     compileOnly("net.kyori:adventure-nbt:$adventureVersion")
     compileOnly("com.velocitypowered:velocity-api:$velocityVersion")
     compileOnly("com.velocitypowered:velocity-brigadier:1.0.0-SNAPSHOT")
     kapt("com.velocitypowered:velocity-api:$velocityVersion")
-    val nettyVersion: String by project
+    val nettyVersion = libs.versions.netty.get()
     compileOnly("io.netty:netty-transport:$nettyVersion")
 
-    val cloudMinecraftVersion: String by project
-    val cloudTranslationsVersion: String by project
+    val cloudMinecraftVersion = libs.versions.cloudMinecraft.get()
+    val cloudTranslationsVersion = libs.versions.cloudTranslations.get()
     implementation("org.incendo:cloud-velocity:$cloudMinecraftVersion")
     implementation("org.incendo:cloud-translations-velocity:$cloudTranslationsVersion")
 
     compileOnly("net.elytrium.limboapi:api:1.1.26")
     compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar")))) // velocity-proxy
-    compileOnly("com.github.retrooper:packetevents-velocity:2.12.2")
+    compileOnly("com.github.retrooper:packetevents-velocity:2.13.0")
 }
 tasks {
     runVelocity {
@@ -55,7 +55,7 @@ tasks {
         relocate("io.leangen.geantyref", "$dependencyDir.typetoken")
         relocate("org.jsoup", "$dependencyDir.jsoup")
     }
-    val dist by registering(Copy::class) {
+    val dist = register<Copy>("dist") {
         dependsOn(build, shadowJar)
         group = "shadow"
         from(shadowJar.get().archiveFile.get())

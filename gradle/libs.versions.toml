@@ -1,0 +1,42 @@
+[plugins]
+kotlin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlinKapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
+blossom = { id = "net.kyori.blossom", version = "2.2.0" }
+shadow = { id = "com.gradleup.shadow", version = "9.4.3" }
+runVelocity = { id = "xyz.jpenilla.run-velocity", version = "3.0.2" }
+fabricLoom = { id = "net.fabricmc.fabric-loom", version.ref = "fabricLoom" }
+
+[versions]
+fabricLoom = "1.17-SNAPSHOT"
+kotlin = "2.4.0"
+
+minecraft = "26.1.2"
+fabric = "0.152.1+26.1.2"
+fabricLoader = "0.19.3"
+# Dependencies
+# Kotlin
+fabricKotlin = "1.13.12+kotlin.2.4.0"
+# Velocity
+velocity = "3.5.0-SNAPSHOT"
+# Adventure
+adventure = "4.25.0"
+adventurePlatformFabric = "6.7.0"
+# Cloud
+cloud = "2.0.0"
+cloudMinecraft = "2.0.0-beta.17"
+cloudTranslations = "1.0.0-beta.2"
+cloudMinecraftModded = "2.0.0-beta.16"
+# Netty
+netty = "4.2.10.Final"
+# Mod Properties
+mod = "1.9.8"
+
+[libraries]
+kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlin" }
+kotlin-reflect = { group = "org.jetbrains.kotlin", name = "kotlin-reflect", version.ref = "kotlin" }
+
+cloud-core = { group = "org.incendo", name = "cloud-core", version.ref = "cloud" }
+cloud-brigadier = { group = "org.incendo", name = "cloud-brigadier", version.ref = "cloudMinecraft" }
+cloud-minecraft-extras = { group = "org.incendo", name = "cloud-minecraft-extras", version.ref = "cloudMinecraft" }
+cloud-translations-core = { group = "org.incendo", name = "cloud-translations-core", version.ref = "cloudTranslations" }
+cloud-translations-minecraft-extras = { group = "org.incendo", name = "cloud-translations-minecraft-extras", version.ref = "cloudTranslations" }

@@ -12,7 +12,7 @@ dependencies {
 
     compileOnly("com.google.code.gson:gson:2.13.2")
 
-    val adventureVersion: String by project
+    val adventureVersion = libs.versions.adventure.get()
     compileOnly("net.kyori:adventure-api:$adventureVersion")
     compileOnly("net.kyori:adventure-text-serializer-gson:$adventureVersion")
 
@@ -22,7 +22,7 @@ dependencies {
     implementation("org.jsoup:jsoup:1.21.2")
     implementation("com.electronwill.night-config:toml:3.6.7")
 
-    val nettyVersion: String by project
+    val nettyVersion = libs.versions.netty.get()
     compileOnly("io.netty:netty-buffer:$nettyVersion")
 
     api(fileTree(mapOf("dir" to "lib", "include" to listOf("*.jar"))))

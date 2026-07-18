@@ -2,14 +2,12 @@ import org.gradle.internal.extensions.stdlib.capitalized
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    val kotlinVersion: String by System.getProperties()
-    kotlin("jvm") version kotlinVersion
-    id("org.jetbrains.kotlin.kapt") version kotlinVersion apply false
-    id("net.kyori.blossom") version "2.2.0" apply false
-    id("com.gradleup.shadow") version "9.4.1" apply false
-    id("xyz.jpenilla.run-velocity") version "3.0.2" apply false
-    val fabricLoomVersion: String by System.getProperties()
-    id("fabric-loom") version fabricLoomVersion apply false
+    alias(libs.plugins.kotlin)
+    alias(libs.plugins.kotlinKapt) apply false
+    alias(libs.plugins.blossom) apply false
+    alias(libs.plugins.shadow) apply false
+    alias(libs.plugins.runVelocity) apply false
+    alias(libs.plugins.fabricLoom) apply false
     checkstyle
 }
 allprojects {
@@ -17,7 +15,7 @@ allprojects {
         mavenCentral()
     }
 }
-val ktlint: Configuration by configurations.creating
+val ktlint = configurations.create("ktlint")
 dependencies {
     ktlint("com.pinterest.ktlint:ktlint-cli:1.8.0") {
         attributes {
@@ -25,6 +23,8 @@ dependencies {
         }
     }
 }
+// Use libs on rootProject for subprojects
+val Project.libs: org.gradle.accessors.dm.LibrariesForLibs get() = rootProject.extensions.getByName("libs") as org.gradle.accessors.dm.LibrariesForLibs
 subprojects {
     apply(plugin = "org.jetbrains.kotlin.jvm")
     apply(plugin = "checkstyle")
@@ -37,27 +37,21 @@ subprojects {
     base {
         archivesName.set("${rootProject.name}-${project.name.capitalized()}")
     }
-    val modVersion: String by project
-    version = modVersion
-    val mavenGroup: String by project
-    group = mavenGroup
+    version = libs.versions.mod.get()
+    group = project.property("mavenGroup") as String
     dependencies {
-        val kotlinVersion: String by System.getProperties()
-        compileOnly("org.jetbrains.kotlin:kotlin-stdlib:$kotlinVersion")
-        compileOnly("org.jetbrains.kotlin:kotlin-reflect:$kotlinVersion")
+        compileOnly(libs.kotlin.stdlib)
+        compileOnly(libs.kotlin.reflect)
 
-        val cloudVersion: String by project
-        val cloudMinecraftVersion: String by project
-        val cloudTranslationsVersion: String by project
-        implementation("org.incendo:cloud-core:$cloudVersion")
-        implementation("org.incendo:cloud-brigadier:$cloudMinecraftVersion")
-        implementation("org.incendo:cloud-minecraft-extras:$cloudMinecraftVersion")
-        implementation("org.incendo:cloud-translations-core:$cloudTranslationsVersion")
-        // implementation("org.incendo:cloud-translations-minecraft-extras:$cloudTranslationsVersion")
+        implementation(libs.cloud.core)
+        implementation(libs.cloud.brigadier)
+        implementation(libs.cloud.minecraft.extras)
+        implementation(libs.cloud.translations.core)
+        // implementation(libs.cloud.translations.minecraft.extras)
     }
     val javaVersion = JavaVersion.VERSION_25
     tasks {
-        val ktlintCheck by registering(JavaExec::class) {
+        val ktlintCheck = register("ktlintCheck", JavaExec::class) {
             group = LifecycleBasePlugin.VERIFICATION_GROUP
             description = "Check Kotlin code style."
             classpath = ktlint
