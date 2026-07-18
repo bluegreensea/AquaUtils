@@ -55,9 +55,11 @@ class AquaUtilsFabric : ModInitializer {
                     FabricAudience(player.createCommandSourceStack(), audience),
                     message.signedContent(),
                     Optional.empty(),
-                    CommonPlayers((player as ServerPlayerAccessor).`aquautils$getServer`()!!.playerList.players.map {
-                        FabricAudience(it.createCommandSourceStack(), it as Audience)
-                    })
+                    CommonPlayers(
+                        (player as ServerPlayerAccessor).`aquautils$getServer`()!!.playerList.players.map {
+                            FabricAudience(it.createCommandSourceStack(), it as Audience)
+                        }
+                    )
                 )
                 val kick = Controller.onPlayerDetectSpam(audience, message.signedContent())
                 if (kick) {

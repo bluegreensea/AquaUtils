@@ -19,7 +19,7 @@ dependencies {
     implementation("net.fabricmc", "fabric-language-kotlin", fabricKotlinVersion)
 
     val adventurePlatformFabricVersion = libs.versions.adventurePlatformFabric.get()
-    include(implementation("net.kyori:adventure-platform-mod-shared-fabric-repack:$adventurePlatformFabricVersion")!!)
+    include(implementation("net.kyori:adventure-platform-mod-shared:$adventurePlatformFabricVersion")!!)
     val cloudMinecraftModdedVersion = libs.versions.cloudMinecraftModded.get()
     include(implementation("org.incendo:cloud-fabric:$cloudMinecraftModdedVersion")!!)
 }
