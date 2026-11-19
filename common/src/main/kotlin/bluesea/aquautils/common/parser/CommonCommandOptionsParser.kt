@@ -13,11 +13,11 @@ import org.incendo.cloud.suggestion.Suggestion
 import org.incendo.cloud.suggestion.SuggestionProvider
 
 class CommonCommandOptionsParser<C : CommonAudience<*>>(
-    private vararg val args: String
+    private val args: ArrayList<String>
 ) : ArgumentParser<C, String>, BlockingSuggestionProvider<C> {
     companion object {
-        fun <C : CommonAudience<*>> voteHistoryParser(vararg args: String): ParserDescriptor<C, String> {
-            return ParserDescriptor.of(CommonCommandOptionsParser(*args), String::class.java)
+        fun <C : CommonAudience<*>> voteHistoryParser(args: ArrayList<String>): ParserDescriptor<C, String> {
+            return ParserDescriptor.of(CommonCommandOptionsParser(args), String::class.java)
         }
     }
 

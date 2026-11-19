@@ -23,7 +23,7 @@ class VelocityBrigadierMapper(private val velocityCommandManager: VelocityComman
             builder.toConstant(PlayersArgumentType.players()).cloudSuggestions()
         }
 
-        val voteHistoryType = TypeToken.get(CommonCommandOptionsParser<VelocityAudience>()::class.java)
+        val voteHistoryType = TypeToken.get(CommonCommandOptionsParser<VelocityAudience>(arrayListOf())::class.java)
         cloudBrigadierManager.registerMapping(voteHistoryType) { builder ->
             builder.toConstant(StringArgumentType.greedyString()).cloudSuggestions()
         }

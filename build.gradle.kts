@@ -68,7 +68,6 @@ subprojects {
         jar { from("LICENSE") { rename { "${it}_${base.archivesName.get()}" } } }
     }
     java {
-        // toolchain.languageVersion = JavaLanguageVersion.of(javaVersion.toString())
         sourceCompatibility = javaVersion
         targetCompatibility = javaVersion
         withSourcesJar()

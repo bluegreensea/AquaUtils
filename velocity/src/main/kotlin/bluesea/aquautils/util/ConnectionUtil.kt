@@ -78,7 +78,8 @@ object ConnectionUtil {
                     .build()
             )
         }
-        dialog.builder().put("actions", dialog.actionsTag.build())
+        dialog.actionsBuild()
+        dialog.exitAction()
         player.showDialog(dialog)
     }
 

@@ -17,6 +17,9 @@ import org.incendo.cloud.CommandManager
 import org.incendo.cloud.context.CommandContext
 import org.incendo.cloud.parser.standard.BooleanParser
 import org.incendo.cloud.parser.standard.StringParser
+import org.incendo.cloud.suggestion.FilteringSuggestionProcessor
+import org.incendo.cloud.suggestion.SuggestionProvider
+import org.incendo.cloud.util.StringUtils
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
@@ -24,6 +27,7 @@ object Controller {
     val LOGGER: Logger = LoggerFactory.getLogger(Constants.NAME)
     private val lastMessage = HashMap<UUID, String>()
     private val lastTimes = HashMap<UUID, Int>()
+    private const val KICK_OPTION_STRING = "--kick"
     private const val SILENT_OPTION_STRING = "--silent"
     private const val LESS_OPTION_STRING = "--less"
 
@@ -94,7 +98,15 @@ object Controller {
         ).command(
             manager.commandBuilder(ID)
                 .permission("$ID.command")
-                .required("command", StringParser.stringParser())
+                .required("command", StringParser.stringParser()) { ctx, input ->
+                    val suggestions = arrayListOf<String>()
+                    if (!input.peekString().contains(KICK_OPTION_STRING)) {
+                        suggestions.add(KICK_OPTION_STRING)
+                    }
+                    SuggestionProvider
+                        .suggestingStrings<C>(suggestions)
+                        .suggestionsFuture(ctx, input)
+                }
                 .optional("switch", BooleanParser.booleanParser())
                 .handler {
                     aquautils(it)
@@ -106,7 +118,7 @@ object Controller {
                 .permission("$ID.votereset")
                 .optional(
                     "options",
-                    CommonCommandOptionsParser.voteHistoryParser(*voteHistory.toTypedArray())
+                    CommonCommandOptionsParser.voteHistoryParser(voteHistory)
                     // CommonCommandOptionsParser.voteHistoryParser(Controller.voteHistory + SILENT_OPTION_STRING)
                 )
                 .handler {
@@ -115,13 +127,13 @@ object Controller {
         )
 
         // TODO
-        // manager.suggestionProcessor(
-        //     FilteringSuggestionProcessor(
-        //         FilteringSuggestionProcessor.Filter.startsWith<C>(true).and { ctx, s, i ->
-        //             StringUtils.trimBeforeLastSpace(s, i)
-        //         }
-        //     )
-        // )
+        manager.suggestionProcessor(
+            FilteringSuggestionProcessor(
+                FilteringSuggestionProcessor.Filter.startsWith<C>(true).and { ctx, s, i ->
+                    StringUtils.trimBeforeLastSpace(s, i)
+                }
+            )
+        )
 
         manager.command(
             manager.commandBuilder("votehistory")
@@ -129,7 +141,7 @@ object Controller {
                 .literal("remove")
                 .required(
                     "options",
-                    CommonCommandOptionsParser.voteHistoryParser(*voteHistory.toTypedArray())
+                    CommonCommandOptionsParser.voteHistoryParser(voteHistory)
                 )
                 .handler {
                     votehistory(it, Optional.of(provider.getConsoleServerAudience()))
@@ -336,6 +348,9 @@ object Controller {
         silent: Boolean = false
     ) {
         if (index != null && value != null) {
+            if (value == "") {
+                voteData.playerVotes.remove(index)
+            }
         }
         val votesByOption = LinkedHashMap<String, Int>()
         for (votedInt in 0..<voteData.options.size) {
@@ -455,7 +470,8 @@ object Controller {
             )
         } else {
             val result = Component.text()
-            val option = voteOption.get().option
+            val option = voteOption.get().option.uppercase()
+                .let { value -> if (value[0] != '+') "+$value" else value }
             val players = voteOption.get().players
             if (players == null) {
                 allPlayers.forEachAudience { player ->
@@ -463,7 +479,7 @@ object Controller {
                         val playerUuid = player.get(Identity.UUID).get()
                         val playerDisplayName = player.get(Identity.DISPLAY_NAME).get()
                         if (voteData.playerVotes.contains(playerUuid) && voteData.playerVotes[playerUuid] == option) {
-                            if (result.content().isEmpty()) {
+                            if (result.children().isEmpty()) {
                                 result.append(Component.text("投")).appendSpace()
                                     .append(Component.text(option).color(voteStringColor)).appendSpace()
                                     .append(Component.text("的玩家:")).appendSpace()
@@ -506,8 +522,8 @@ object Controller {
         console: Optional<CommonAudience<*>>,
         allPlayers: CommonPlayers<*>
     ) {
-        var value = ctx.get<String>("value")
-        if (value[0] != '+') value = "+$value"
+        val value = ctx.get<String>("value").uppercase()
+            .let { value -> if (value[0] != '+') "+$value" else value }
 
         val target = ctx.optional<CommonPlayers<C>>("target")
         if (target.isEmpty) {
@@ -676,10 +692,11 @@ object Controller {
     private fun onPlayerStateChange(player: Audience, console: Optional<CommonAudience<*>>, allPlayers: CommonPlayers<*>, leave: Boolean) {
         player.get(Identity.UUID).ifPresent { uuid ->
             if (voteData.playerVotes.containsKey(uuid)) {
+                // TODO: safety - direct remove
                 val value = if (leave) {
                     ""
                 } else {
-                    voteData.playerVotes[uuid]
+                    voteData.playerVotes[uuid]!!
                 }
                 voteCounting(console, allPlayers, uuid, value)
             }

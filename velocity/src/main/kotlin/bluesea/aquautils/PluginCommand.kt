@@ -6,6 +6,7 @@ import bluesea.aquautils.parser.VelocityPlayersParser
 import bluesea.aquautils.util.ConnectionUtil
 import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.proxy.ProxyServer
+import com.velocitypowered.proxy.connection.client.ConnectedPlayer
 import kotlin.jvm.optionals.getOrNull
 import net.kyori.adventure.text.Component
 import org.incendo.cloud.context.CommandContext
@@ -99,14 +100,20 @@ object PluginCommand {
                 }
         ).command(
             vgetBuilder
-                .literal("vvinfo")
+                .literal("channels")
                 .required("target", VelocityPlayersParser.playersParser())
                 .handler { ctx ->
-                    playerInfoMod(
+                    playerRichInfo(
                         ctx,
-                        { PluginVVListener.playersDetails[it] },
-                        "not use vv",
-                        { player, info -> PluginVVListener.playersChannel[player] + info.versionName }
+                        { it is ConnectedPlayer },
+                        { player ->
+                            (player as ConnectedPlayer).clientsideChannels.joinToString(
+                                separator = "\n",
+                                prefix = "\n",
+                                transform = { it.id }
+                            )
+                        },
+                        "no virtualhost"
                     )
                 }
         )

@@ -27,9 +27,8 @@ dependencies {
     compileOnly("com.google.guava:guava:33.2.0-jre")
     val adventureVersion = libs.versions.adventure.get()
     compileOnly("net.kyori:adventure-nbt:$adventureVersion")
-    compileOnly("com.velocitypowered:velocity-api:$velocityVersion")
+    kapt(compileOnly("com.velocitypowered:velocity-api:$velocityVersion")!!)
     compileOnly("com.velocitypowered:velocity-brigadier:1.0.0-SNAPSHOT")
-    kapt("com.velocitypowered:velocity-api:$velocityVersion")
     val nettyVersion = libs.versions.netty.get()
     compileOnly("io.netty:netty-transport:$nettyVersion")
 
@@ -40,7 +39,7 @@ dependencies {
 
     compileOnly("net.elytrium.limboapi:api:1.1.26")
     compileOnly(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar")))) // velocity-proxy
-    compileOnly("com.github.retrooper:packetevents-velocity:2.13.0")
+    compileOnly("com.github.retrooper:packetevents-velocity:2.14.0")
 }
 tasks {
     runVelocity {

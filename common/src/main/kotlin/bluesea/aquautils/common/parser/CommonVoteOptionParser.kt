@@ -41,7 +41,7 @@ abstract class CommonVoteOptionParser<C : CommonAudience<*>, T : CommonVoteOptio
         Controller.voteData.options.forEachIndexed { index, optionString ->
             suggestions.add(
                 TooltipSuggestion.suggestion(
-                    "+${(index + 1).toString(Controller.VOTE_OPTIONS_RADIX)}",
+                    "+${(index + 1).toString(Controller.VOTE_OPTIONS_RADIX).uppercase()}",
                     tooltipMessage(Component.text(optionString))
                 )
             )

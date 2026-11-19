@@ -118,7 +118,6 @@ class AquaUtilsVelocity @Inject constructor(
             Controller.ytFetcher!!.chatLooper.interrupt()
         }
         proxyServer.eventManager.unregisterListener(this, pluginListener)
-        proxyServer.eventManager.unregisterListener(this, pluginVVListener)
         if (limboFactory != null) {
             limboCompat.shutdown()
         }

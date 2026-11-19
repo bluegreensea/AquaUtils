@@ -21,15 +21,16 @@ import net.kyori.adventure.text.Component
 class PacketEventsPacketListener(private val plugin: AquaUtilsVelocity) : PacketListener {
     companion object {
         val puzzles = hashMapOf<UUID, PuzzleSolverUtil.PuzzleData>()
-        val puzzleSolvers = hashMapOf<UUID, Thread>()
+        val puzzleSolvers = hashMapOf<UUID, PuzzleSolverUtil.PuzzleSolver>()
 
         fun resetPlayerPuzzle(uuid: UUID) {
             if (puzzles.contains(uuid)) {
                 puzzles.remove(uuid)
             }
             if (puzzleSolvers.contains(uuid)) {
-                if (puzzleSolvers[uuid]!!.isAlive && !puzzleSolvers[uuid]!!.isInterrupted) {
-                    puzzleSolvers[uuid]!!.interrupt()
+                val executor = puzzleSolvers[uuid]!!.executor
+                if (executor.isAlive && !executor.isInterrupted) {
+                    executor.interrupt()
                 }
                 puzzleSolvers.remove(uuid)
             }
@@ -38,7 +39,7 @@ class PacketEventsPacketListener(private val plugin: AquaUtilsVelocity) : Packet
 
     // Serverbound
     override fun onPacketReceive(event: PacketReceiveEvent) {
-        if (event.serverVersion.isNewerThan(ServerVersion.V_1_21_2)) {
+        if (event.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
             onContainerClick(event)
             onContainerClose(event)
         }
@@ -46,14 +47,19 @@ class PacketEventsPacketListener(private val plugin: AquaUtilsVelocity) : Packet
 
     // Clientbound
     override fun onPacketSend(event: PacketSendEvent) {
-        if (event.serverVersion.isNewerThan(ServerVersion.V_1_21_2)) {
+        if (event.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
             onContainerSetContent(event)
         }
     }
 
     private fun onContainerSetContent(event: PacketSendEvent) {
         if (event.packetType !== PacketType.Play.Server.WINDOW_ITEMS) return
-        val setContent = WrapperPlayServerWindowItems(event)
+        val setContent: WrapperPlayServerWindowItems
+        try {
+            setContent = WrapperPlayServerWindowItems(event)
+        } catch (_: IllegalArgumentException) {
+            return
+        }
         if (setContent.items.size - 36 < 53) {
             return
         }
@@ -66,7 +72,7 @@ class PacketEventsPacketListener(private val plugin: AquaUtilsVelocity) : Packet
         val temp2 = ArrayList<Int>()
         for (i in 0..53) {
             val item = setContent.items[i]
-            val boardValue = item.components.get(ComponentTypes.CUSTOM_MODEL_DATA_LISTS)?.strings?.first()
+            val boardValue = item.components.get(ComponentTypes.CUSTOM_MODEL_DATA_LISTS)?.strings?.firstOrNull()
             if (boardValue != null && boardValue != "none") {
                 if (puzzleType == PuzzleSolverUtil.Type.UNDETERMINE) {
                     puzzleType = PuzzleSolverUtil.checkType(boardValue)
@@ -106,32 +112,43 @@ class PacketEventsPacketListener(private val plugin: AquaUtilsVelocity) : Packet
         if (puzzles.contains(event.user.uuid) && clickWindow.slot == 53) {
             event.isCancelled = true
             if (puzzleSolvers.contains(event.user.uuid)) {
+                event.user.sendMessage(Component.text("已在自動解題中"))
                 return
             }
-            puzzleSolvers[event.user.uuid] = thread {
-                try {
-                    val setCursorItem = WrapperPlayServerSetCursorItem(ItemStack.builder().type(ItemTypes.AIR).user(event.user).build())
-                    event.user.sendPacket(setCursorItem)
-                    puzzles[event.user.uuid]!!.solve(event.user::sendMessage) { slot ->
-                        val click = WrapperPlayClientClickWindow(
-                            clickWindow.windowId,
-                            clickWindow.stateId.get(),
-                            slot,
-                            0,
-                            WrapperPlayClientClickWindow.WindowClickType.PICKUP,
-                            null,
-                            null
-                        )
-                        event.user.receivePacketSilently(click)
-                        Thread.sleep(75)
-                    }
-                    event.user.sendMessage(Component.text("已完成自動解題"))
-                } catch (_: InterruptedException) {
-                    Thread.currentThread().interrupt()
-                    event.user.sendMessage(Component.text("已中斷自動解題"))
+            val puzzleData = puzzles[event.user.uuid]!!
+            for ((_, solver) in puzzleSolvers) {
+                if (solver.type == puzzleData.type) {
+                    event.user.sendMessage(Component.text("他人自動解題中"))
+                    return
                 }
-                resetPlayerPuzzle(event.user.uuid)
             }
+            puzzleSolvers[event.user.uuid] = PuzzleSolverUtil.PuzzleSolver(
+                puzzleData.type,
+                thread {
+                    try {
+                        val setCursorItem = WrapperPlayServerSetCursorItem(ItemStack.builder().type(ItemTypes.AIR).user(event.user).build())
+                        event.user.sendPacket(setCursorItem)
+                        puzzleData.solve(event.user::sendMessage) { slot ->
+                            val click = WrapperPlayClientClickWindow(
+                                clickWindow.windowId,
+                                clickWindow.stateId.get(),
+                                slot,
+                                0,
+                                WrapperPlayClientClickWindow.WindowClickType.PICKUP,
+                                null,
+                                null
+                            )
+                            event.user.receivePacketSilently(click)
+                            Thread.sleep(75)
+                        }
+                        event.user.sendMessage(Component.text("已完成自動解題"))
+                    } catch (_: InterruptedException) {
+                        Thread.currentThread().interrupt()
+                        event.user.sendMessage(Component.text("已中斷自動解題"))
+                    }
+                    resetPlayerPuzzle(event.user.uuid)
+                }
+            )
         }
     }
 

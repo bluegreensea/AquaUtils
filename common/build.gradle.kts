@@ -8,19 +8,20 @@ repositories {
     }
 }
 dependencies {
-    compileOnly("com.mojang:brigadier:1.0.18")
+    compileOnly("com.mojang:brigadier:1.3.11")
 
-    compileOnly("com.google.code.gson:gson:2.13.2")
+    compileOnly("com.google.code.gson:gson:2.14.0")
 
     val adventureVersion = libs.versions.adventure.get()
     compileOnly("net.kyori:adventure-api:$adventureVersion")
     compileOnly("net.kyori:adventure-text-serializer-gson:$adventureVersion")
 
-    compileOnly("org.slf4j:slf4j-api:2.0.17")
-    compileOnly("org.apache.logging.log4j:log4j-api:2.25.0")
+    compileOnly("org.slf4j:slf4j-api:2.0.20")
+    compileOnly("org.apache.logging.log4j:log4j-api:2.26.1")
 
-    implementation("org.jsoup:jsoup:1.21.2")
-    implementation("com.electronwill.night-config:toml:3.6.7")
+    compileOnly("com.electronwill.night-config:toml:3.9.0")
+
+    implementation("org.jsoup:jsoup:1.23.2")
 
     val nettyVersion = libs.versions.netty.get()
     compileOnly("io.netty:netty-buffer:$nettyVersion")

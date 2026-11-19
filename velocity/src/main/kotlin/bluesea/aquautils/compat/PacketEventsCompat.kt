@@ -16,5 +16,6 @@ class PacketEventsCompat(plugin: AquaUtilsVelocity) {
 
     fun shutdown() {
         PacketEvents.getAPI().eventManager.unregisterListener(packetEventsListener)
+        // PacketEvents.getAPI().terminate()
     }
 }

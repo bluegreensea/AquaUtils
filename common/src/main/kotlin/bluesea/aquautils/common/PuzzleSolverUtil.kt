@@ -102,66 +102,71 @@ object PuzzleSolverUtil {
         return (pipe shr 1) or (lastBit shl 3)
     }
 
-    class PuzzleData(val type: Type, val board: List<List<Int>>, val extraData: Any?) {
+    fun solve(type: Type, board: List<List<Int>>, extraData: Any?, feedback: (Component) -> Unit, click: (Int) -> Unit) {
+        when (type) {
+            Type.PUZZLE -> {
+                @Suppress("UNCHECKED_CAST")
+                var point = extraData as Pair<Int, Int>
 
-        fun solve(feedback: (Component) -> Unit, click: (Int) -> Unit) {
-            when (type) {
-                Type.PUZZLE -> {
-                    @Suppress("UNCHECKED_CAST")
-                    var point = extraData as Pair<Int, Int>
-
-                    val nPuzzleSolver = NPuzzleSolver()
-                    val solution = nPuzzleSolver.solve(board)
-                    try {
-                        solution?.forEach {
-                            val move = when (it) {
-                                0 -> Pair(-1, 0)
-                                1 -> Pair(0, 1)
-                                2 -> Pair(1, 0)
-                                3 -> Pair(0, -1)
-                                else -> Pair(0, 0)
-                            }
-                            point = Pair(point.first + move.first, point.second + move.second)
-                            click.invoke(map4x4ToContainerIndex(point.first, point.second))
+                val nPuzzleSolver = NPuzzleSolver()
+                val solution = nPuzzleSolver.solve(board)
+                try {
+                    solution?.forEach {
+                        val move = when (it) {
+                            0 -> Pair(-1, 0)
+                            1 -> Pair(0, 1)
+                            2 -> Pair(1, 0)
+                            3 -> Pair(0, -1)
+                            else -> Pair(0, 0)
                         }
-                    } catch (_: IllegalArgumentException) {
-                        feedback.invoke(Component.text("此題目無解"))
+                        point = Pair(point.first + move.first, point.second + move.second)
+                        click.invoke(map4x4ToContainerIndex(point.first, point.second))
                     }
+                } catch (_: IllegalArgumentException) {
+                    feedback.invoke(Component.text("此題目無解"))
                 }
-                Type.NETWALK -> {
-                    val pipesPuzzleSolver = PipesPuzzleSolver(5, 5)
-                    try {
-                        val solution = pipesPuzzleSolver.solve(board)
-                        solution.forEachIndexed { lines, line ->
-                            line.forEachIndexed { index, result ->
-                                var pipe = board[lines][index]
-                                while (pipe != result) {
-                                    pipe = rotateClockwise(pipe)
-                                    click.invoke(map5x5ToContainerIndex(lines, index))
-                                }
-                            }
-                        }
-                    } catch (_: IllegalArgumentException) {
-                        feedback.invoke(Component.text("此題目無解"))
-                    }
-                }
-                Type.LIGHT -> {
-                    val lightsOutSolver = LightsOutSolver(5)
-                    try {
-                        val solution = lightsOutSolver.solve(board.map { line -> line.map { it == 1 } })
-                        solution.forEachIndexed { lines, line ->
-                            line.forEachIndexed { index, value ->
-                                if (value) {
-                                    click.invoke(map5x5ToContainerIndex(lines, index))
-                                }
-                            }
-                        }
-                    } catch (_: IllegalArgumentException) {
-                        feedback.invoke(Component.text("此題目無解"))
-                    }
-                }
-                Type.UNDETERMINE -> {}
             }
+            Type.NETWALK -> {
+                val pipesPuzzleSolver = PipesPuzzleSolver(5, 5)
+                try {
+                    val solution = pipesPuzzleSolver.solve(board)
+                    solution.forEachIndexed { lines, line ->
+                        line.forEachIndexed { index, result ->
+                            var pipe = board[lines][index]
+                            while (pipe != result) {
+                                pipe = rotateClockwise(pipe)
+                                click.invoke(map5x5ToContainerIndex(lines, index))
+                            }
+                        }
+                    }
+                } catch (_: IllegalArgumentException) {
+                    feedback.invoke(Component.text("此題目無解"))
+                }
+            }
+            Type.LIGHT -> {
+                val lightsOutSolver = LightsOutSolver(5)
+                try {
+                    val solution = lightsOutSolver.solve(board.map { line -> line.map { it == 1 } })
+                    solution.forEachIndexed { lines, line ->
+                        line.forEachIndexed { index, value ->
+                            if (value) {
+                                click.invoke(map5x5ToContainerIndex(lines, index))
+                            }
+                        }
+                    }
+                } catch (_: IllegalArgumentException) {
+                    feedback.invoke(Component.text("此題目無解"))
+                }
+            }
+            Type.UNDETERMINE -> {}
         }
     }
+
+    class PuzzleData(val type: Type, val board: List<List<Int>>, val extraData: Any?) {
+        fun solve(feedback: (Component) -> Unit, click: (Int) -> Unit) {
+            solve(type, board, extraData, feedback, click)
+        }
+    }
+
+    class PuzzleSolver(val type: Type, val executor: Thread)
 }

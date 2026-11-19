@@ -17,7 +17,7 @@ fabricLoader = "0.19.3"
 # Kotlin
 fabricKotlin = "1.13.13+kotlin.2.4.10"
 # Velocity
-velocity = "4.1.0-SNAPSHOT"
+velocity = "4.3.2-SNAPSHOT"
 # Adventure
 adventure = "5.2.0"
 adventurePlatformFabric = "7.1.1"
@@ -27,7 +27,7 @@ cloudMinecraft = "2.0.0-beta.17"
 cloudTranslations = "1.0.0-beta.2"
 cloudMinecraftModded = "2.0.0-beta.16"
 # Netty
-netty = "4.2.16.Final"
+netty = "4.2.20.Final"
 # Mod Properties
 mod = "1.9.8"
 

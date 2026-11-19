@@ -76,7 +76,7 @@ class PluginListener(private val plugin: AquaUtilsVelocity) {
 
     @Subscribe
     fun onPlayerCustomClickAction(event: PlayerCustomClickEvent) {
-        ConnectionUtil.customAction(plugin, event.player, event.id)
+        ConnectionUtil.customAction(plugin, event.player(), event.id())
     }
 
     @Subscribe
@@ -100,7 +100,7 @@ class PluginListener(private val plugin: AquaUtilsVelocity) {
         if (event.brand.contains("Feather")) { // Feather fabric
             event.player.disconnect(
                 Component.empty()
-                    .append(Component.translatable("disconnect.closed"))
+                    .append(Component.translatable("multiplayer.disconnect.generic"))
                     .append(Component.text("\n備註：\n偵測到 Feather，此模組有問題導致此中斷\n請不要使用 Feather"))
             )
         }
