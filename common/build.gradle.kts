@@ -10,7 +10,7 @@ repositories {
 dependencies {
     compileOnly("com.mojang:brigadier:1.3.11")
 
-    compileOnly("com.google.code.gson:gson:2.14.0")
+    compileOnly("com.google.code.gson:gson:2.15.0")
 
     val adventureVersion = libs.versions.adventure.get()
     compileOnly("net.kyori:adventure-api:$adventureVersion")
@@ -21,7 +21,7 @@ dependencies {
 
     compileOnly("com.electronwill.night-config:toml:3.9.0")
 
-    implementation("org.jsoup:jsoup:1.23.2")
+    implementation("org.jsoup:jsoup:1.24.1")
 
     val nettyVersion = libs.versions.netty.get()
     compileOnly("io.netty:netty-buffer:$nettyVersion")

@@ -29,7 +29,7 @@ subprojects {
     apply(plugin = "org.jetbrains.kotlin.jvm")
     apply(plugin = "checkstyle")
     checkstyle {
-        toolVersion = "12.3.1"
+        toolVersion = libs.versions.checkstyle.get()
         configFile = rootProject.file("checkstyle.xml")
         maxErrors = 0
         maxWarnings = 0
@@ -37,7 +37,7 @@ subprojects {
     base {
         archivesName.set("${rootProject.name}-${project.name.capitalized()}")
     }
-    version = libs.versions.mod.get()
+    version = project.property("modVersion") as String
     group = project.property("mavenGroup") as String
     dependencies {
         compileOnly(libs.kotlin.stdlib)

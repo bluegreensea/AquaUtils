@@ -3,7 +3,6 @@ package bluesea.aquautils.brigadier
 import bluesea.aquautils.arguments.PlayersArgumentType
 import bluesea.aquautils.util.ReflectionUtil.reflectionMapRemove
 import com.mojang.brigadier.arguments.ArgumentType
-import com.velocitypowered.api.network.ProtocolVersion
 import com.velocitypowered.proxy.protocol.packet.brigadier.ArgumentIdentifier
 import com.velocitypowered.proxy.protocol.packet.brigadier.ArgumentPropertyRegistry
 import com.velocitypowered.proxy.protocol.packet.brigadier.ArgumentPropertySerializer
@@ -17,17 +16,18 @@ object VelocityArgumentTypeRegistry {
 
     fun replace(logger: Logger) {
         registerReplaceEmpty(
-            ArgumentIdentifier.id("minecraft:entity", ArgumentIdentifier.mapSet(ProtocolVersion.MINECRAFT_1_19, 6)),
+            "minecraft:entity",
             playersArgumentTypeClass,
             PlayersArgumentPropertySerializer.PLAYERS,
             logger
         )
     }
 
-    fun <T : ArgumentType<*>> registerReplaceEmpty(identifier: ArgumentIdentifier, klazz: Class<T>, serializer: ArgumentPropertySerializer<T>, logger: Logger) {
-        unregisterEmpty(identifier.identifier)
-        register(identifier, klazz, serializer)
-        logger.warn("The argument type {} has been replaced by {}", identifier.identifier, playersArgumentTypeClass)
+    fun <T : ArgumentType<*>> registerReplaceEmpty(identifier: String, klazz: Class<T>, serializer: ArgumentPropertySerializer<T>, logger: Logger) {
+        val argumentIdentifier =
+            unregisterEmpty(identifier)
+        register(argumentIdentifier, klazz, serializer)
+        logger.warn("The argument type {} has been replaced by {}", identifier, klazz)
     }
 
     fun restore(logger: Logger) {
@@ -36,16 +36,17 @@ object VelocityArgumentTypeRegistry {
         byteField.isAccessible = true
         @Suppress("UNCHECKED_CAST")
         unregisterRestoreEmpty(
-            ArgumentIdentifier.id("minecraft:entity", ArgumentIdentifier.mapSet(ProtocolVersion.MINECRAFT_1_19, 6)),
+            "minecraft:entity",
             byteField.get(null) as ArgumentPropertySerializer<Byte>,
             logger
         )
     }
 
-    fun <T> unregisterRestoreEmpty(identifier: ArgumentIdentifier, serializer: ArgumentPropertySerializer<T>, logger: Logger) {
-        unregister(identifier, playersArgumentTypeClass)
-        empty(identifier, serializer)
-        logger.info("The argument type {} has been restored", identifier.identifier)
+    fun <T> unregisterRestoreEmpty(identifier: String, serializer: ArgumentPropertySerializer<T>, logger: Logger) {
+        val argumentIdentifier =
+            unregister(identifier, playersArgumentTypeClass)
+        empty(argumentIdentifier, serializer)
+        logger.info("The argument type {} has been restored", argumentIdentifier.identifier)
     }
 
     fun <T : ArgumentType<*>> register(identifier: ArgumentIdentifier, klazz: Class<T>, serializer: ArgumentPropertySerializer<T>) {
@@ -59,14 +60,17 @@ object VelocityArgumentTypeRegistry {
         registerMethod.invoke(null, identifier, klazz, serializer)
     }
 
-    fun unregisterEmpty(identifier: String) {
+    fun unregisterEmpty(identifier: String): ArgumentIdentifier {
         val byIdentifierField = argumentPropertyRegistryClass.getDeclaredField("byIdentifier")
         byIdentifierField.isAccessible = true
 
         @Suppress("UNCHECKED_CAST")
         val byIdentifier = byIdentifierField.get(null) as Map<ArgumentIdentifier, ArgumentPropertySerializer<*>>
 
-        reflectionMapRemove(byIdentifierField, byIdentifier, { it.identifier }, identifier)
+        val original =
+            reflectionMapRemove(byIdentifierField, byIdentifier, { it.identifier }, identifier)
+
+        return original
     }
 
     fun <T> empty(identifier: ArgumentIdentifier, serializer: ArgumentPropertySerializer<T>) {
@@ -79,7 +83,7 @@ object VelocityArgumentTypeRegistry {
         registerMethod.invoke(null, identifier, serializer)
     }
 
-    fun <T : ArgumentType<*>> unregister(identifier: ArgumentIdentifier, klass: Class<T>) {
+    fun <T : ArgumentType<*>> unregister(identifier: String, klass: Class<T>): ArgumentIdentifier {
         val byIdentifierField = argumentPropertyRegistryClass.getDeclaredField("byIdentifier")
         byIdentifierField.isAccessible = true
         val byClassField = argumentPropertyRegistryClass.getDeclaredField("byClass")
@@ -96,8 +100,11 @@ object VelocityArgumentTypeRegistry {
         @Suppress("UNCHECKED_CAST")
         val classToId = classToIdField.get(null) as Map<Class<T>, ArgumentIdentifier>
 
-        reflectionMapRemove(byIdentifierField, byIdentifier, { it.identifier }, identifier.identifier)
+        val original =
+            reflectionMapRemove(byIdentifierField, byIdentifier, { it.identifier }, identifier)
         reflectionMapRemove(byClassField, byClass, { it.name }, klass.name)
         reflectionMapRemove(classToIdField, classToId, { it.name }, klass.name)
+
+        return original
     }
 }
