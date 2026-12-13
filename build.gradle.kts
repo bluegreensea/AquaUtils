@@ -17,7 +17,7 @@ allprojects {
 }
 val ktlint = configurations.create("ktlint")
 dependencies {
-    ktlint("com.pinterest.ktlint:ktlint-cli:1.8.0") {
+    ktlint("io.github.ktlint.core:ktlint-cli:2.0.0") {
         attributes {
             attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL))
         }
@@ -55,7 +55,7 @@ subprojects {
             group = LifecycleBasePlugin.VERIFICATION_GROUP
             description = "Check Kotlin code style."
             classpath = ktlint
-            mainClass.set("com.pinterest.ktlint.Main")
+            mainClass.set("io.github.ktlint.core.Main")
             args("src/**/*.kt", "**/*.kts", "!**/build/**")
         }
         withType<JavaCompile> {

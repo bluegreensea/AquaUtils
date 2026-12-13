@@ -5,7 +5,6 @@ import bluesea.aquautils.common.Controller
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonElement
 import java.awt.Color
-import kotlin.concurrent.thread
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer
@@ -101,7 +100,7 @@ class YoutubeFetcher(private val provider: CommonAudienceProvider<*, *>, val liv
                         .map { it.asJsonObject["addChatItemAction"].asJsonObject["item"] }
                     )
             )
-            allComments.plus(initialComments)
+            allComments = allComments.plus(initialComments)
 
             val requestData = YoutubeChatRequestData.YoutubeChatRequestData(
                 Context = YoutubeChatRequestData.ContextData(
