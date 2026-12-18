@@ -18,7 +18,7 @@ fabricLoader = "0.19.3"
 # Kotlin
 fabricKotlin = "1.13.13+kotlin.2.4.10"
 # Velocity
-velocity = "4.4.1-SNAPSHOT"
+velocity = "4.4.1"
 # Adventure
 adventure = "5.2.0"
 adventurePlatformFabric = "7.1.1"

@@ -5,6 +5,7 @@ import bluesea.aquautils.common.PuzzleSolverUtil
 import com.github.retrooper.packetevents.event.PacketListener
 import com.github.retrooper.packetevents.event.PacketReceiveEvent
 import com.github.retrooper.packetevents.event.PacketSendEvent
+import com.github.retrooper.packetevents.exception.PacketProcessException
 import com.github.retrooper.packetevents.manager.server.ServerVersion
 import com.github.retrooper.packetevents.protocol.component.ComponentTypes
 import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemBlockStateProperties
@@ -57,7 +58,7 @@ class PacketEventsPacketListener(private val plugin: AquaUtilsVelocity) : Packet
         val setContent: WrapperPlayServerWindowItems
         try {
             setContent = WrapperPlayServerWindowItems(event)
-        } catch (_: IllegalArgumentException) {
+        } catch (_: PacketProcessException) {
             return
         }
         if (setContent.items.size - 36 < 53) {
